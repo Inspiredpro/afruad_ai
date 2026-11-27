@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Afraud AI: real-time payment fraud detection</title>
+<meta name="description" content="Afraud AI scores payments in real time and tells investigators why.">
+<style>
+:root{--navy:#0a1730;--blue:#2f6bff;--mint:#12b886;--red:#e03131;--ink:#0b1630;--mut:#5d6b86;--line:#e3e9f2;--bg:#f2f5fa;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.hero{background:radial-gradient(900px 300px at 85% -10%,rgba(47,107,255,.55),transparent 60%),radial-gradient(600px 260px at 0 110%,rgba(25,211,162,.25),transparent 60%),var(--navy);color:#fff;padding:28px 0 82px}
+.mark{display:flex;align-items:center;gap:12px}
+.logo{width:clamp(42px,8vw,64px);height:auto;flex:none}
+h1{margin:0;font-size:clamp(34px,8vw,64px);line-height:1;letter-spacing:-.035em;font-weight:800}
+h1 b{display:inline-block;margin-left:.18em;padding:.04em .26em;border-radius:.22em;font-size:.55em;vertical-align:.42em;letter-spacing:0;color:#06142c;background:linear-gradient(135deg,#6fa0ff,#19d3a2)}
+.hero p{margin:12px 0 0;max-width:52ch;color:#b9c6e0;font-size:16px}
+.app{margin-top:-52px;padding-bottom:28px}
+.tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;overflow-x:auto;box-shadow:0 8px 24px rgba(10,23,48,.14)}
+.tabs button{flex:1 0 auto;border:0;background:none;padding:9px 14px;border-radius:9px;font:inherit;font-weight:600;color:var(--mut);cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--navy);color:#fff}
+.pane{display:none;margin-top:12px}.pane.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.kpi span{font-size:12px;color:var(--mut)}.kpi b{display:block;font-size:22px;letter-spacing:-.02em}
+.two{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:12px}
+.pane .kpis+.two{margin-top:12px}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+@media(max-width:560px){.kpis{grid-template-columns:1fr 1fr}}
+.bar{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.bar h2{font-size:16px;margin:0;margin-right:auto;display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mint);animation:p 1.6s infinite}
+@keyframes p{0%{box-shadow:0 0 0 0 rgba(18,184,134,.6)}70%,100%{box-shadow:0 0 0 8px transparent}}
+@media(prefers-reduced-motion:reduce){.dot{animation:none}}
+.small{font-size:13px;color:var(--mut)}
+select,input[type=number]{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit}
+.bar select{width:auto;padding:6px 8px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 12px;font:inherit;font-weight:600;cursor:pointer}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}.btn.dng{background:var(--red);border-color:var(--red);color:#fff}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.feed{max-height:430px;overflow:auto;display:grid;gap:3px;align-content:start}
+.r{display:grid;grid-template-columns:58px 1fr auto 42px;gap:8px;align-items:center;text-align:left;width:100%;border:1px solid transparent;background:none;padding:7px 8px;border-radius:8px;cursor:pointer;font:inherit;font-size:14px}
+.r:hover{background:var(--bg)}.r.on{border-color:var(--blue);background:#f0f5ff}.r .id{color:var(--mut);font-size:12px}
+.st{margin-left:6px;font-style:normal;font-size:11px;font-weight:700;color:var(--blue)}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-weight:700;font-size:12.5px;text-align:center}
+.pass{background:#e3f7ef;color:#0a7d5a}.review{background:#fff1d6;color:#a35d00}.block{background:#fde5e3;color:#b42318}
+.dh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.dh b{font-size:24px;letter-spacing:-.02em;margin-right:8px}
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}.facts span{background:var(--bg);border-radius:6px;padding:2px 8px;font-size:13px}
+.rtop{display:flex;gap:14px;align-items:center}.gauge{width:100px;height:100px;flex:none}.note{margin:6px 0 0;font-size:14px}
+.why{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:7px}
+.why li{display:grid;grid-template-columns:1fr 64px;gap:10px;align-items:center;font-size:14px}
+.b{height:7px;border-radius:4px;background:var(--bg);overflow:hidden}.b i{display:block;height:100%}.up{background:var(--red)}.dn{background:var(--mint)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}.done{margin:0;font-weight:600}
+.hint{color:var(--mut);margin:20px 0}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
+.chip{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}
+label{display:block;font-size:12.5px;color:var(--mut);margin-bottom:3px}
+.tgs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tg{position:relative;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;margin:0;color:var(--ink)}
+.tg input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.tg:has(:checked){background:var(--blue);border-color:var(--blue);color:#fff}.tg:has(:focus-visible){outline:2px solid var(--blue);outline-offset:2px}
+.sl{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:14px}@media(max-width:560px){.sl{grid-template-columns:1fr}}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
+.stat{background:var(--bg);border-radius:10px;padding:10px 12px}.stat b{display:block;font-size:24px;letter-spacing:-.02em}.stat span{font-size:12.5px;color:var(--mut)}
+.out b{color:var(--blue)}
+footer{margin:18px 0 0;font-size:13px;color:var(--mut)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6fa0ff"/><stop offset="1" stop-color="#19d3a2"/></linearGradient></defs></svg>
+<section class="hero"><div class="wrap">
+  <div class="mark"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3z" fill="url(#sg)"/><path d="m8.6 12.2 2.4 2.4 4.4-5" fill="none" stroke="#06142c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>Afraud<b>AI</b></h1></div>
+  <p>Real-time payment fraud detection that tells investigators why a payment was flagged.</p>
+</div></section>
+
+<main class="wrap app">
+<nav class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-t="t-live">Live monitor</button>
+  <button role="tab" aria-selected="false" data-t="t-try">Try a payment</button>
+  <button role="tab" aria-selected="false" data-t="t-th">Thresholds</button>
+  <button role="tab" aria-selected="false" data-t="t-cost">Cost calculator</button>
+</nav>
+
+<section id="t-live" class="pane on">
+  <div class="kpis">
+    <div class="kpi"><span>Payments scored</span><b id="k1">0</b></div>
+    <div class="kpi"><span>Alerts raised</span><b id="k2">0</b></div>
+    <div class="kpi"><span>Payments blocked</span><b id="k3">0</b></div>
+    <div class="kpi"><span>Value held</span><b id="k4">₦0</b></div>
+  </div>
+  <div class="two">
+    <div class="card">
+      <div class="bar"><h2><span class="dot"></span>Live payments</h2>
+        <label class="small" style="margin:0"><input type="checkbox" id="only"> Alerts only</label>
+        <select id="speed" aria-label="Speed"><option value="1500">Slow</option><option value="800" selected>Normal</option><option value="300">Fast</option></select>
+        <button class="btn" id="pp">Pause</button></div>
+      <div class="feed" id="feed"></div>
+    </div>
+    <div class="card" id="detail"></div>
+  </div>
+</section>
+
+<section id="t-try" class="pane">
+  <div class="two">
+    <div class="card">
+      <div class="chips" id="presets"></div>
+      <div class="fields">
+        <div><label for="ch">Channel</label><select id="ch"><option value="transfer">Bank transfer</option><option value="ussd">USSD</option><option value="app">Mobile app</option><option value="pos">POS</option><option value="cnp">Card-not-present</option><option value="qr">QR payment</option></select></div>
+        <div><label for="hour">Hour (0–23)</label><input id="hour" type="number" min="0" max="23"></div>
+        <div><label for="amount">Amount (₦)</label><input id="amount" type="number" min="0" step="1000"></div>
+        <div><label for="avg">Usual amount (₦)</label><input id="avg" type="number" min="1" step="1000"></div>
+        <div><label for="vel">Payments in last hour</label><input id="vel" type="number" min="0"></div>
+        <div><label for="fanin">Senders to beneficiary today</label><input id="fanin" type="number" min="0"></div>
+      </div>
+      <div class="tgs">
+        <label class="tg"><input type="checkbox" id="newBen">New beneficiary</label>
+        <label class="tg"><input type="checkbox" id="device">New device</label>
+        <label class="tg"><input type="checkbox" id="sim">SIM swap in 72h</label>
+        <label class="tg"><input type="checkbox" id="limit">Limit raised in 24h</label>
+      </div>
+    </div>
+    <div class="card"><div id="tryres"></div><p class="small" id="lat" style="margin:10px 0 0"></p></div>
+  </div>
+</section>
+
+<section id="t-th" class="pane">
+  <div class="card">
+    <div class="sl">
+      <div><label for="rv">Send to investigator at score ≥ <b id="rvv"></b></label><input id="rv" type="range" min="5" max="95" value="40"></div>
+      <div><label for="bk">Block or step-up at score ≥ <b id="bkv"></b></label><input id="bk" type="range" min="10" max="99" value="85"></div>
+    </div>
+    <p class="small" style="margin:0 0 10px">Applies to the live monitor and Try a payment. Impact below is measured on 10,000 simulated payments.</p>
+    <div class="stats" id="stats"></div>
+  </div>
+</section>
+
+<section id="t-cost" class="pane">
+  <div class="two">
+    <div class="card">
+      <div class="fields">
+        <div><label for="c1">Server cost per hour (₦)</label><input id="c1" type="number" min="0" value="150"></div>
+        <div><label for="c2">Payments one server scores per second</label><input id="c2" type="number" min="1" value="500"></div>
+        <div><label for="c3">Payments per month (millions)</label><input id="c3" type="number" min="0" value="30"></div>
+        <div><label for="c4">Peak payments per second</label><input id="c4" type="number" min="0" value="400"></div>
+      </div>
+      <div class="acts"><button class="btn" id="bench">Measure scoring speed on this device</button></div>
+      <p class="small" id="bres" style="margin:8px 0 0"></p>
+    </div>
+    <div class="card out">
+      <div class="stats">
+        <div class="stat"><b id="o1"></b><span>servers needed</span></div>
+        <div class="stat"><b id="o2"></b><span>monthly server cost</span></div>
+        <div class="stat"><b id="o3"></b><span>per 1,000 predictions</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+<footer>Demo environment. All payments, customers and accounts shown are simulated.</footer>
+</main>
+
+<script>
+const $=id=>document.getElementById(id),qa=s=>[...document.querySelectorAll(s)];
+const CH={transfer:["Bank transfer",.2],ussd:["USSD",.3],app:["Mobile app",0],pos:["POS",-.2],cnp:["Card-not-present",.7],qr:["QR payment",0]};
+const CHL=["transfer","transfer","app","app","ussd","pos","pos","qr","cnp"];
+const ACT={block:"Blocked",release:"Released",stepup:"Step-up sent"},COL={pass:"#12b886",review:"#f59f00",block:"#e03131"},LABEL={pass:"Pass",review:"Review",block:"Block"};
+const NAMES=["Adaeze O.","Tunde A.","Ngozi E.","Ibrahim S.","Funke B.","Chidi N.","Amina Y.","Segun O.","Zainab L.","Emeka U.","Bisi K.","Yusuf D."];
+const fmt=n=>"₦"+Math.round(n).toLocaleString("en-NG"),pad=n=>String(n).padStart(2,"0"),pk=(R,a)=>a[Math.floor(R()*a.length)];
+
+function score(t){
+  const f=[],add=(w,x)=>f.push({w,x}),r=t.amount/Math.max(t.avg,1);
+  if(r>=10)add(2.2,"Amount is "+r.toFixed(0)+"× the customer’s usual");
+  else if(r>=5)add(1.5,"Amount is "+r.toFixed(1)+"× the customer’s usual");
+  else if(r>=3)add(.9,"Amount is "+r.toFixed(1)+"× the customer’s usual");
+  if(t.amount>=5e5)add(.5,"Large value ("+fmt(t.amount)+")");
+  if(t.hour<=4)add(.8,"Unusual hour ("+pad(t.hour)+":00)");
+  if(t.newBen){add(1,"First payment to this beneficiary");if(r>=3)add(.6,"New beneficiary with a high amount")}else add(-.5,"Known beneficiary");
+  if(t.device)add(1.3,"New or changed device");else add(-.4,"Familiar device");
+  if(t.sim)add(2,"SIM swap in the last 72 hours");
+  if(t.limit)add(1.2,"Limit raised in the last 24 hours");
+  if(t.vel>=8)add(2.4,t.vel+" payments in the last hour");else if(t.vel>=5)add(1.6,t.vel+" payments in the last hour");else if(t.vel>=3)add(.8,t.vel+" payments in the last hour");
+  if(t.fanin>=10)add(1.8,"Beneficiary receives from "+t.fanin+" senders");else if(t.fanin>=4)add(.9,"Beneficiary receives from "+t.fanin+" senders");
+  const c=CH[t.ch];if(c[1])add(c[1],c[0]+(c[1]>0?" carries higher baseline risk":" carries lower baseline risk"));
+  return{p:Math.round(1000/(1+Math.exp(-f.reduce((a,b)=>a+b.w,-3.5))))/10,f};
+}
+const dec=p=>p>=+$("bk").value?"block":p>=+$("rv").value?"review":"pass";
+
+function gauge(p,d){const C=2*Math.PI*52;return`<svg viewBox="0 0 120 120" class="gauge" role="img" aria-label="Risk score ${Math.round(p)}"><circle cx="60" cy="60" r="52" fill="none" stroke="#e8edf5" stroke-width="10"/><circle cx="60" cy="60" r="52" fill="none" stroke="${COL[d]}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p/100)}" transform="rotate(-90 60 60)"/><text x="60" y="68" text-anchor="middle" font-size="30" font-weight="800" fill="#0b1630">${Math.round(p)}</text></svg>`}
+function result(s){
+  const d=dec(s.p),f=s.f.slice().sort((a,b)=>Math.abs(b.w)-Math.abs(a.w)),top=f.filter(x=>x.w>0).slice(0,3).map(x=>x.x.charAt(0).toLowerCase()+x.x.slice(1));
+  return`<div class="rtop">${gauge(s.p,d)}<div><span class="tag ${d}">${LABEL[d]}</span><p class="note">${top.length?"Flagged because "+top.join("; ")+".":"No risk signals raised."}</p></div></div><ul class="why">${f.map(x=>`<li><span>${x.x}</span><div class="b"><i class="${x.w>0?"up":"dn"}" style="width:${Math.min(100,Math.abs(x.w)/2.4*100)}%"></i></div></li>`).join("")}</ul>`;
+}
+
+function base(R){const avg=5000+R()*80000;return{ch:pk(R,CHL),avg,amount:avg*Math.exp((R()+R()+R()-1.5)*1.2),hour:R()<.04?Math.floor(R()*5):6+Math.floor(R()*17),newBen:R()<.12,device:R()<.03,sim:R()<.002,limit:R()<.01,vel:R()<.1?3+Math.floor(R()*3):Math.floor(R()*3),fanin:R()<.03?4+Math.floor(R()*8):Math.floor(R()*3)}}
+function shape(t,k,R){const a=t.avg;t.newBen=true;
+  if(k==0){t.ch=pk(R,["transfer","app"]);t.amount=a*(6+R()*10);if(R()<.7)t.hour=Math.floor(R()*5);t.device=true;t.sim=R()<.5;t.limit=R()<.3}
+  if(k==1){t.ch=pk(R,["ussd","transfer"]);t.amount=a*(4+R()*10);t.device=R()<.5;t.sim=true}
+  if(k==2){t.ch=pk(R,["transfer","app"]);t.amount=a*(1+R()*5);t.fanin=8+Math.floor(R()*10)}
+  if(k==3){t.ch=pk(R,["ussd","app"]);t.amount=a*(.1+R()*.5);t.vel=6+Math.floor(R()*6);t.fanin=Math.floor(R()*6)}}
+
+let all=[],sel=null,paused=false,timer,N=10480,proc=0;
+function tick(){const R=Math.random,t=base(R);if(R()<.14)shape(t,Math.floor(R()*4),R);t.id=++N;t.from=pk(R,NAMES);t.to=pk(R,NAMES);t.act=null;t.s=score(t);proc++;all.unshift(t);if(all.length>300)all.pop();if(!sel&&dec(t.s.p)!=="pass"){sel=t;renderDetail()}renderFeed()}
+function start(){clearInterval(timer);if(!paused)timer=setInterval(tick,+$("speed").value)}
+function renderFeed(){
+  const only=$("only").checked;
+  $("feed").innerHTML=all.filter(t=>!only||dec(t.s.p)!=="pass").slice(0,60).map(t=>{const d=dec(t.s.p);return`<button class="r${sel===t?" on":""}" data-id="${t.id}"><span class="id">#${t.id}</span><span>${CH[t.ch][0]}${t.act?`<i class="st">${ACT[t.act]}</i>`:""}</span><b>${fmt(t.amount)}</b><span class="tag ${d}">${Math.round(t.s.p)}</span></button>`}).join("");
+  let al=0,bl=0,held=0;all.forEach(t=>{const d=dec(t.s.p);if(d!=="pass")al++;if(t.act==="block"||(!t.act&&d==="block")){bl++;held+=t.amount}});
+  $("k1").textContent=proc.toLocaleString();$("k2").textContent=al;$("k3").textContent=bl;$("k4").textContent=fmt(held);
+}
+function renderDetail(){
+  const t=sel;if(!t){$("detail").innerHTML='<p class="hint">Select a payment to see why it was scored this way.</p>';return}
+  $("detail").innerHTML=`<div class="dh"><div><b>${fmt(t.amount)}</b><span class="small">${t.from} to ${t.to}</span></div><span class="small">#${t.id}</span></div><div class="facts"><span>${CH[t.ch][0]}</span><span>${pad(t.hour)}:00</span><span>Usual ${fmt(t.avg)}</span></div>${result(t.s)}<div class="acts">${t.act?`<p class="done">${ACT[t.act]}</p><button class="btn" data-a="">Reopen</button>`:`<button class="btn dng" data-a="block">Block payment</button><button class="btn pri" data-a="stepup">Ask customer to confirm</button><button class="btn" data-a="release">Release</button>`}</div>`;
+}
+$("feed").onclick=e=>{const b=e.target.closest(".r");if(!b)return;sel=all.find(t=>t.id==b.dataset.id)||sel;renderDetail();renderFeed()};
+$("detail").onclick=e=>{const b=e.target.closest("[data-a]");if(!b||!sel)return;sel.act=b.dataset.a||null;renderDetail();renderFeed()};
+$("pp").onclick=()=>{paused=!paused;$("pp").textContent=paused?"Resume":"Pause";start()};
+$("speed").onchange=start;$("only").onchange=renderFeed;
+
+const PRESETS={"Salary transfer":{ch:"app",hour:14,amount:60000,avg:55000,vel:1,fanin:1,newBen:0,device:0,sim:0,limit:0},"SIM-swap takeover":{ch:"transfer",hour:2,amount:450000,avg:35000,vel:2,fanin:1,newBen:1,device:1,sim:1,limit:0},"Mule cash-out":{ch:"transfer",hour:22,amount:180000,avg:45000,vel:1,fanin:14,newBen:1,device:0,sim:0,limit:0},"Rapid small transfers":{ch:"ussd",hour:23,amount:5000,avg:20000,vel:9,fanin:6,newBen:1,device:0,sim:0,limit:0},"Social-engineering scam":{ch:"app",hour:15,amount:280000,avg:60000,vel:1,fanin:1,newBen:1,device:0,sim:0,limit:1}};
+const NUM=["hour","amount","avg","vel","fanin"],BOOL=["newBen","device","sim","limit"];
+function runTry(){const t={ch:$("ch").value};NUM.forEach(k=>t[k]=+$(k).value||0);BOOL.forEach(k=>t[k]=$(k).checked);const t0=performance.now(),s=score(t);$("lat").textContent="Scored in "+(performance.now()-t0).toFixed(2)+" ms";$("tryres").innerHTML=result(s)}
+function setForm(p){$("ch").value=p.ch;NUM.forEach(k=>$(k).value=p[k]);BOOL.forEach(k=>$(k).checked=!!p[k]);runTry()}
+$("presets").innerHTML=Object.keys(PRESETS).map(k=>`<button class="chip">${k}</button>`).join("");
+qa(".chip").forEach(b=>b.onclick=()=>{qa(".chip").forEach(x=>x.classList.toggle("on",x===b));setForm(PRESETS[b.textContent])});
+qa("#t-try input,#t-try select").forEach(e=>e.addEventListener("input",()=>{qa(".chip").forEach(x=>x.classList.remove("on"));runTry()}));
+
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let SIM=null;
+function stats(){
+  if(!SIM){const R=rng(2026);SIM=[];for(let i=0;i<1e4;i++){const t=base(R),f=R()<.006;if(f&&R()>=.2)shape(t,Math.floor(R()*4),R);SIM.push({p:score(t).p,f})}}
+  const rv=+$("rv").value,bk=+$("bk").value;let F=0,c=0,a=0,b=0;
+  SIM.forEach(x=>{if(x.f)F++;if(x.p>=rv){a++;if(x.f)c++}if(x.p>=bk)b++});
+  const pc=v=>(v*100).toFixed(1)+"%";
+  $("stats").innerHTML=[[a,"alerts per 10,000 payments"],[pc(F?c/F:0),"fraud caught"],[pc(a?c/a:0),"alerts that are fraud"],[pc((a-c)/(1e4-F)),"genuine payments flagged"],[b,"blocked or challenged"]].map(x=>`<div class="stat"><b>${x[0]}</b><span>${x[1]}</span></div>`).join("");
+}
+function thChange(e){
+  let rv=$("rv"),bk=$("bk");
+  if(e&&e.target===rv&&+rv.value>=+bk.value-4)bk.value=Math.min(99,+rv.value+5);
+  if(e&&e.target===bk&&+bk.value<=+rv.value+4)rv.value=Math.max(5,+bk.value-5);
+  $("rvv").textContent=rv.value;$("bkv").textContent=bk.value;
+  stats();renderFeed();renderDetail();runTry();
+}
+$("rv").oninput=$("bk").oninput=thChange;
+
+function calc(){const v=id=>+$(id).value||0,s=Math.max(1,Math.ceil(v("c4")/Math.max(v("c2"),1))),m=s*v("c1")*730;$("o1").textContent=s;$("o2").textContent=fmt(m);$("o3").textContent="₦"+(m/Math.max(v("c3")*1000,1)).toFixed(2)}
+qa("#t-cost input").forEach(e=>e.addEventListener("input",calc));
+$("bench").onclick=()=>{const R=rng(7),ts=[];for(let i=0;i<2e4;i++)ts.push(base(R));const t0=performance.now();ts.forEach(score);const ms=performance.now()-t0;$("bres").textContent=Math.round(2e4/ms*1000).toLocaleString()+" payments scored per second, "+(ms/2e4*1000).toFixed(1)+" µs each, on this device"};
+
+qa(".tabs button").forEach(b=>b.onclick=()=>{qa(".tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));qa(".pane").forEach(p=>p.classList.toggle("on",p.id===b.dataset.t))});
+
+thChange();calc();
+document.querySelector(".chip").click();qa(".chip")[1].click();
+for(let i=0;i<10;i++)tick();
+start();
+</script>
+</body>
+</html>
